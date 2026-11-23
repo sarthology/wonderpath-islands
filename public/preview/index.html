@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf6">
+  <title>WonderPath UI preview</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; background: #fffaf6; color: #302d44; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, select { font: inherit; color: inherit; }
+    a { color: #aa3147; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid #302d44; outline-offset: 3px; }
+    .layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); min-height: 100dvh; }
+    aside { position: sticky; top: 0; height: 100dvh; overflow: auto; border-right: 1px solid #e6e5e5; background: #fffefb; padding: 24px 16px; }
+    .brand { display: flex; align-items: center; gap: 8px; margin: 0 10px 20px; }
+    .brand img { object-fit: contain; }
+    nav h2 { margin: 16px 10px 4px; color: #625e6e; font-size: .75rem; font-weight: 700; }
+    nav a { display: block; padding: 5px 10px; border-radius: 6px; color: inherit; text-decoration: none; font-size: .875rem; }
+    nav a:hover { background: #eeedec; }
+    nav a[aria-current] { background: #e8e9f7; font-weight: 700; }
+    main { min-width: 0; padding: clamp(16px, 4vw, 40px); }
+    .content { max-width: 1560px; margin: auto; }
+    .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.2; }
+    .artwork { width: 112px; height: 76px; object-fit: contain; }
+    .route { display: block; margin-top: 5px; color: #625e6e; font-size: .8125rem; overflow-wrap: anywhere; }
+    .actions, .toolbar, .options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .toolbar { justify-content: space-between; margin: 20px 0 12px; gap: 12px; }
+    button, select, .action { border: 1px solid #8d8b96; border-radius: 6px; background: #fffefb; padding: 6px 10px; font-size: .875rem; }
+    button { cursor: pointer; }
+    button[aria-pressed="true"] { background: #302d44; border-color: #302d44; color: #fffefb; }
+    button:hover:not([aria-pressed="true"]) { background: #eeedec; }
+    .action { display: inline-block; text-decoration: none; }
+    .live { background: #c94155; border-color: #c94155; color: #fffefb; }
+    .live:hover { background: #aa3147; border-color: #aa3147; }
+    figure { margin: 0; }
+    #screenshot { display: block; width: min(100%, var(--image-width, 1440px)); height: auto; margin: auto; border: 1px solid #e6e5e5; border-radius: 10px; background: #fffefb; box-shadow: 0 1px 2px #302d4414; }
+    figcaption, .intro { color: #625e6e; font-size: .8125rem; }
+    figcaption { margin-top: 8px; text-align: center; }
+    .intro { margin: 6px 0 0; }
+    .mobile-picker { display: none; }
+    @media (max-width: 720px) {
+      .layout { display: block; }
+      aside { display: none; }
+      .mobile-picker { display: block; width: 100%; margin: 0 0 16px; }
+      .mobile-picker select { width: 100%; }
+      .artwork { width: 74px; height: 52px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <img id="brand-logo" width="26" height="26" alt="">
+        <strong>WonderPath UI preview</strong>
+      </div>
+      <nav id="screens" aria-label="Preview screens"></nav>
+    </aside>
+    <main>
+      <div class="content">
+        <label class="mobile-picker">Preview screen <select id="screen-picker"></select></label>
+        <header class="heading">
+          <div>
+            <h1 id="title">Landscape</h1>
+            <code class="route" id="route">/landscape</code>
+            <p class="intro">Poppy Sky app screenshots with sample data</p>
+          </div>
+          <div class="actions">
+            <img class="artwork" id="artwork" alt="" hidden>
+            <a class="action" id="original" href="final/landscape-1440x900.png" target="_blank" rel="noopener">Full-size screenshot ↗</a>
+            <a class="action live" id="live" href="landscape.html">Open animated Landscape</a>
+          </div>
+        </header>
+        <div class="toolbar">
+          <div class="options">
+            <div class="options" role="group" aria-label="Palette version" id="phase-controls" hidden>
+              <button type="button" data-phase="before" aria-pressed="false">Before</button>
+              <button type="button" data-phase="after" aria-pressed="true">Phase 1</button>
+              <button type="button" data-phase="final" aria-pressed="false">Final</button>
+            </div>
+            <div class="options" role="group" aria-label="Viewport">
+              <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
+              <button type="button" data-size="mobile" aria-pressed="false">Mobile</button>
+            </div>
+          </div>
+          <div class="options" role="group" aria-label="Navigate screens">
+            <button type="button" id="previous" aria-label="Previous screen" title="Left arrow">←</button>
+            <button type="button" id="next" aria-label="Next screen" title="Right arrow">→</button>
+          </div>
+        </div>
+        <figure aria-live="polite">
+          <img id="screenshot" src="final/landscape-1440x900.png" width="1440" height="900" alt="Landscape, desktop viewport">
+          <figcaption id="caption">Final rollout · 1440 × 900</figcaption>
+        </figure>
+        <noscript><p>Enable JavaScript to browse the screenshots.</p></noscript>
+      </div>
+    </main>
+  </div>
+  <script>
+    const publicRoot = "art/";
+    const journey = "";
+    const telecomArt = "telecommunications.webp";
+    const illustrations = {
+      "onboarding-welcome": journey + "01-profile-v1.webp",
+      landscape: journey + "career-showroom-v2.webp",
+      "landscape-industry": telecomArt,
+      pathways: journey + "03-match-v2.webp",
+    };
+    const industryPath = "/landscape?industry=5g-and-next-generation-networks";
+    const fixUpScreens = [
+      ["add-job-dialog", "Add Job dialog", "/jobs"],
+      ["add-job-validation-error", "Add Job validation error", "/jobs"],
+      ["keyboard-focus-input", "Keyboard focus on input", "/jobs"],
+      ["keyboard-focus-button", "Keyboard focus on button", "/jobs"],
+      ["job-detail-sheet", "Job detail sheet", "/jobs"],
+      ["company-detail-sheet", "Company detail sheet", "/companies"],
+      ["jobs-table-loading", "Jobs table loading", "/jobs"],
+      ["jobs-table-empty", "Jobs empty state", "/jobs"],
+      ["extension-connect", "Extension connection", "/extension/connect"],
+      ["extension-connect-error", "Extension connection error", "/extension/connect"],
+      ["extension-connect-success", "Extension connection success", "/extension/connect"],
+      ["admin-users", "Admin users", "/admin/users"],
+      ["admin-waitlist", "Admin waitlist", "/admin/waitlist"],
+      ["admin-ai-usage", "Admin AI usage", "/admin/ai-usage"],
+      ["admin-feature-flags", "Admin feature flags", "/admin/feature-flags"],
+      ["admin-extension-stats", "Admin extension stats", "/admin/extension-stats"],
+      ["landscape-save-ready", "Landscape Save ready", industryPath],
+    ];
+    const fixUpIds = new Set(fixUpScreens.map(([id]) => id));
+    const groups = [
+      ["Fix-up screenshots", fixUpScreens],
+      ["Sign in", [["login", "Sign in", "/login"]]],
+      ["Onboarding", [
+        ["onboarding-welcome", "Welcome", "/onboarding"],
+        ["onboarding-upload", "Resume processing", "/onboarding"],
+        ["onboarding-manual", "Manual entry", "/onboarding"],
+        ["onboarding-question", "Question step", "/onboarding"],
+        ["onboarding-direction", "Career direction", "/onboarding"],
+      ]],
+      ["Workspace", [
+        ["profile", "Profile", "/profile"],
+        ["dashboard", "Dashboard", "/dashboard"],
+        ["settings", "Settings", "/settings → /settings/profile"],
+        ["jobs", "Saved jobs", "/jobs"],
+        ["companies", "Saved companies", "/companies"],
+        ["notifications", "Notifications", "/notifications"],
+      ]],
+      ["Explore", [
+        ["landscape", "Landscape", "/landscape"],
+        ["landscape-industry", "Industry detail", industryPath],
+        ["landscape-role", "Role detail", industryPath + "&role=wireless-network-engineer"],
+        ["pathways", "Pathways", "/pathways"],
+      ]],
+      ["Admin", [
+        ["admin", "Admin entry", "/admin → /admin/analytics"],
+        ["admin-analytics", "Analytics", "/admin/analytics"],
+      ]],
+    ];
+    const screens = groups.flatMap(([, items]) => items);
+    const sizes = { desktop: [1440, 900], mobile: [390, 844] };
+    const nav = document.getElementById("screens");
+    const picker = document.getElementById("screen-picker");
+    const screenshot = document.getElementById("screenshot");
+    const artwork = document.getElementById("artwork");
+    document.getElementById("brand-logo").src = publicRoot + "logo.png";
+    const phaseButtons = [...document.querySelectorAll("[data-phase]")];
+    const sizeButtons = [...document.querySelectorAll("[data-size]")];
+
+    function readSelection() {
+      const [id, phase, size] = location.hash.slice(1).split("/");
+      return {
+        screen: screens.find(([key]) => key === id) ?? screens.find(([key]) => key === "landscape"),
+        phase: phase === "before" || phase === "after" ? phase : "final",
+        size: size === "mobile" ? "mobile" : "desktop",
+      };
+    }
+
+    function target(id, phase, size) {
+      return "#" + [id, phase, size].join("/");
+    }
+
+    for (const [label, items] of groups) {
+      const heading = document.createElement("h2");
+      heading.textContent = label;
+      nav.append(heading);
+      const options = document.createElement("optgroup");
+      options.label = label;
+      picker.append(options);
+      for (const [id, name] of items) {
+        const link = document.createElement("a");
+        link.dataset.screen = id;
+        link.textContent = name;
+        nav.append(link);
+        options.append(new Option(name, id));
+      }
+    }
+
+    function render() {
+      const { screen: [id, name, route], phase, size } = readSelection();
+      const [width, height] = sizes[size];
+      const isFixUp = fixUpIds.has(id);
+      const shownPhase = isFixUp ? "Fix-up" : { before: "Before rollout", after: "Phase 1", final: "Final rollout" }[phase];
+      const directory = isFixUp ? "after" : phase;
+      const path = directory + "/" + id + "-" + width + "x" + height + ".png";
+      document.getElementById("phase-controls").hidden = isFixUp;
+      document.getElementById("title").textContent = name;
+      document.getElementById("route").textContent = route;
+      document.getElementById("caption").textContent = shownPhase + " · " + width + " × " + height;
+      document.getElementById("original").href = path;
+      const illustration = phase === "before" ? null : illustrations[id];
+      artwork.hidden = !illustration;
+      if (illustration) artwork.src = publicRoot + illustration;
+      else artwork.removeAttribute("src");
+      screenshot.width = width;
+      screenshot.height = height;
+      screenshot.style.setProperty("--image-width", width + "px");
+      screenshot.alt = name + " screen, " + shownPhase + ", " + size + " viewport";
+      screenshot.src = path;
+      picker.value = id;
+      for (const link of nav.querySelectorAll("a")) {
+        link.href = target(link.dataset.screen, phase, size);
+        if (link.dataset.screen === id) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+      for (const button of phaseButtons) button.setAttribute("aria-pressed", button.dataset.phase === phase);
+      for (const button of sizeButtons) button.setAttribute("aria-pressed", button.dataset.size === size);
+    }
+
+    function navigate(change) {
+      const { screen: [id], phase, size } = readSelection();
+      location.hash = target(change.id ?? id, change.phase ?? phase, change.size ?? size);
+    }
+
+    function move(offset) {
+      const { screen } = readSelection();
+      const index = screens.indexOf(screen);
+      navigate({ id: screens[(index + offset + screens.length) % screens.length][0] });
+    }
+
+    picker.addEventListener("change", () => navigate({ id: picker.value }));
+    for (const button of phaseButtons) button.addEventListener("click", () => navigate({ phase: button.dataset.phase }));
+    for (const button of sizeButtons) button.addEventListener("click", () => navigate({ size: button.dataset.size }));
+    document.getElementById("previous").addEventListener("click", () => move(-1));
+    document.getElementById("next").addEventListener("click", () => move(1));
+    document.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest("select")) return;
+      if (event.key === "ArrowLeft") move(-1);
+      if (event.key === "ArrowRight") move(1);
+    });
+    window.addEventListener("hashchange", render);
+    render();
+  </script>
+</body>
+</html>
